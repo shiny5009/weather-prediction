@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Weather Details — WeatherAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="form-page">
+
+    <!-- Nav -->
+    <nav class="form-nav">
+        <a href="/" class="nav-brand" style="text-decoration:none;">
+            <span class="nav-icon">⛅</span>
+            <span class="nav-title">WeatherAI</span>
+        </a>
+        <a href="/" class="form-nav-back">← Back</a>
+    </nav>
+
+    <div class="form-wrapper">
+        <div class="form-card">
+
+            <div class="form-header">
+                <span class="form-header-icon">📍</span>
+                <h2>Enter Weather Details</h2>
+                <p class="form-subtitle">Select your location and provide weather parameters</p>
+            </div>
+
+            <form action="/predict" method="post" id="weatherForm">
+
+                <!-- 📍 Location Section -->
+                <div class="form-section">
+                    <div class="section-label">📍 Location</div>
+
+                    <div class="field-group">
+                        <label for="district" class="field-label">District</label>
+                        <select name="district" id="district" class="form-select" required>
+                            <option value="" disabled selected>— Select District —</option>
+                            <option value="vizianagaram">Vizianagaram</option>
+                            <option value="srikakulam">Srikakulam</option>
+                            <option value="visakhapatnam">Visakhapatnam (Vizag)</option>
+                            <option value="east_godavari">East Godavari</option>
+                            <option value="west_godavari">West Godavari</option>
+                            <option value="krishna">Krishna</option>
+                            <option value="guntur">Guntur</option>
+                            <option value="prakasam">Prakasam</option>
+                            <option value="nellore">Nellore</option>
+                            <option value="kurnool">Kurnool</option>
+                            <option value="anantapur">Anantapur</option>
+                            <option value="chittoor">Chittoor</option>
+                            <option value="kadapa">Kadapa</option>
+                            <option value="parvathipuram_manyam">Parvathipuram Manyam</option>
+                            <option value="anakapalli">Anakapalli</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="area" class="field-label">Nearby Area</label>
+                        <select name="area" id="area" class="form-select" disabled>
+                            <option value="" disabled selected>— Select area first —</option>
+                        </select>
+                        <small class="field-hint" id="areaHint">Select a district first to see nearby areas</small>
+                    </div>
+                </div>
+
+                <!-- 🌡️ Weather Parameters -->
+                <div class="form-section">
+                    <div class="section-label">🌡️ Weather Parameters</div>
+
+                    <div class="fields-row">
+                        <div class="field-group">
+                            <label for="precipitation" class="field-label">Precipitation (mm)</label>
+                            <input type="number" step="any" name="precipitation" id="precipitation" placeholder="e.g. 5.2" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="wind" class="field-label">Wind Speed (m/s)</label>
+                            <input type="number" step="any" name="wind" id="wind" placeholder="e.g. 3.4" required>
+                        </div>
+                    </div>
+
+                    <div class="fields-row">
+                        <div class="field-group">
+                            <label for="temp_max" class="field-label">Max Temp (°C)</label>
+                            <input type="number" step="any" name="temp_max" id="temp_max" placeholder="e.g. 35" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="temp_min" class="field-label">Min Temp (°C)</label>
+                            <input type="number" step="any" name="temp_min" id="temp_min" placeholder="e.g. 22" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="form-submit">
+                    Predict Weather 🔍
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+<script>
+    // District → Area mapping
+    const areaData = {
+        vizianagaram: ["Vizianagaram Town", "Bobbili", "Nellimarla", "Gajapathinagaram", "Srungavarapukota", "Cheepurupalli", "Salur", "Parvathipuram"],
+        srikakulam: ["Srikakulam Town", "Amadalavalasa", "Narasannapeta", "Tekkali", "Palasa", "Ichchapuram", "Rajam", "Etcherla"],
+        visakhapatnam: ["MVP Colony", "Gajuwaka", "Madhurawada", "Seethammadhara", "Pendurthi", "Gopalapatnam", "Dwaraka Nagar", "RK Beach", "Simhachalam", "Rushikonda"],
+        east_godavari: ["Kakinada", "Rajahmundry", "Amalapuram", "Samalkot", "Peddapuram", "Tuni", "Mandapeta", "Ramachandrapuram"],
+        west_godavari: ["Eluru", "Bhimavaram", "Tadepalligudem", "Tanuku", "Narsapur", "Palacole", "Jangareddygudem", "Kovvur"],
+        krishna: ["Vijayawada", "Machilipatnam", "Gudivada", "Nuzvid", "Jaggayyapeta", "Nandigama", "Tiruvuru", "Gannavaram"],
+        guntur: ["Guntur City", "Tenali", "Mangalagiri", "Narasaraopet", "Bapatla", "Chilakaluripet", "Vinukonda", "Sattenapalli"],
+        prakasam: ["Ongole", "Chirala", "Markapur", "Kandukur", "Addanki", "Darsi", "Giddalur", "Chimakurthi"],
+        nellore: ["Nellore City", "Kavali", "Gudur", "Atmakur", "Venkatagiri", "Sullurpeta", "Naidupeta", "Buchireddypalem"],
+        kurnool: ["Kurnool City", "Nandyal", "Adoni", "Dhone", "Yemmiganur", "Allagadda", "Banaganapalle", "Atmakur"],
+        anantapur: ["Anantapur City", "Hindupur", "Guntakal", "Tadpatri", "Dharmavaram", "Penukonda", "Kalyanadurgam", "Gooty"],
+        chittoor: ["Chittoor City", "Tirupati", "Madanapalle", "Srikalahasti", "Pileru", "Punganur", "Palamaner", "Nagari"],
+        kadapa: ["Kadapa City", "Proddatur", "Rajampet", "Jammalamadugu", "Pulivendula", "Mydukur", "Badvel", "Rayachoti"],
+        parvathipuram_manyam: ["Parvathipuram", "Palakonda", "Seethampeta", "Makkuva", "Balijipeta", "Garugubilli", "Kurupam", "Jiyyammavalasa"],
+        anakapalli: ["Anakapalli Town", "Narsipatnam", "Yelamanchili", "Chodavaram", "Payakaraopeta", "Kasimkota", "Makavarapalem", "Madugula"]
+    };
+
+    const districtSelect = document.getElementById('district');
+    const areaSelect = document.getElementById('area');
+    const areaHint = document.getElementById('areaHint');
+
+    districtSelect.addEventListener('change', function() {
+        const district = this.value;
+        const areas = areaData[district] || [];
+
+        // Clear and populate
+        areaSelect.innerHTML = '<option value="" disabled selected>— Select Nearby Area —</option>';
+        areas.forEach(area => {
+            const opt = document.createElement('option');
+            opt.value = area.toLowerCase().replace(/\s+/g, '_');
+            opt.textContent = area;
+            areaSelect.appendChild(opt);
+        });
+
+        areaSelect.disabled = false;
+        areaHint.textContent = `${areas.length} areas available in ${this.options[this.selectedIndex].text}`;
+        areaHint.style.color = '#4facfe';
+    });
+</script>
+
+</body>
+</html>

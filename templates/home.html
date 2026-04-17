@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather AI — Intelligent Rain Prediction</title>
+    <meta name="description" content="AI-powered weather prediction system using machine learning to predict rain with precision.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="home-page">
+
+    <!-- 🌆 Dynamic Background Slideshow -->
+    <div class="slideshow" id="slideshow">
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1920&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1920&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?w=1920&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1561484930-998b6a7b22e8?w=1920&q=80')"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1428592953211-077101b2021b?w=1920&q=80')"></div>
+    </div>
+
+    <!-- 🌧 Animated Weather Particles -->
+    <div class="particles-container" id="particles"></div>
+
+    <!-- 🧭 Navigation Bar -->
+    <nav class="nav-bar" id="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">⛅</span>
+            <span class="nav-title">WeatherAI</span>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="nav-link active">Home</a>
+            <a href="/login" class="nav-link">Predict</a>
+        </div>
+    </nav>
+
+    <!-- 🏔 Hero Section -->
+    <section class="hero-section">
+        <div class="hero-glass">
+            <div class="hero-badge">🤖 Powered by Machine Learning</div>
+            <h1 class="hero-title">
+                <span class="title-line">Predict the</span>
+                <span class="title-highlight">Weather</span>
+                <span class="title-line">with AI Precision</span>
+            </h1>
+            <p class="hero-description">
+                Our intelligent prediction system analyzes precipitation, temperature, 
+                and wind patterns to forecast rain with remarkable accuracy.
+            </p>
+            <div class="hero-actions">
+                <a href="/login" class="btn-primary" id="cta-button">
+                    Start Predicting
+                    <span class="btn-arrow">→</span>
+                </a>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <span class="stat-value">95%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat">
+                        <span class="stat-value">4</span>
+                        <span class="stat-label">Parameters</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat">
+                        <span class="stat-value">⚡</span>
+                        <span class="stat-label">Instant</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🌤 Floating Weather Icons -->
+        <div class="floating-icons">
+            <span class="float-icon" style="--delay: 0s; --x: 10%; --y: 20%;">🌧️</span>
+            <span class="float-icon" style="--delay: 1.5s; --x: 80%; --y: 15%;">☀️</span>
+            <span class="float-icon" style="--delay: 3s; --x: 15%; --y: 70%;">🌩️</span>
+            <span class="float-icon" style="--delay: 4.5s; --x: 85%; --y: 65%;">❄️</span>
+            <span class="float-icon" style="--delay: 2s; --x: 50%; --y: 80%;">🌈</span>
+            <span class="float-icon" style="--delay: 5s; --x: 70%; --y: 30%;">🌤️</span>
+            <span class="float-icon" style="--delay: 3.5s; --x: 30%; --y: 45%;">🌊</span>
+        </div>
+    </section>
+
+    <!-- 🃏 Feature Cards -->
+    <section class="features-section" id="features">
+        <div class="features-grid">
+            <div class="feature-card" style="--i: 0">
+                <div class="feature-icon-wrap">
+                    <span class="feature-icon">🌡️</span>
+                </div>
+                <h3>Temperature Analysis</h3>
+                <p>Evaluates max & min temperature patterns to identify weather trends.</p>
+            </div>
+            <div class="feature-card" style="--i: 1">
+                <div class="feature-icon-wrap">
+                    <span class="feature-icon">💧</span>
+                </div>
+                <h3>Precipitation Tracking</h3>
+                <p>Measures rainfall levels to accurately predict upcoming weather events.</p>
+            </div>
+            <div class="feature-card" style="--i: 2">
+                <div class="feature-icon-wrap">
+                    <span class="feature-icon">💨</span>
+                </div>
+                <h3>Wind Speed Monitoring</h3>
+                <p>Analyzes wind patterns that signal approaching storms and weather changes.</p>
+            </div>
+            <div class="feature-card" style="--i: 3">
+                <div class="feature-icon-wrap">
+                    <span class="feature-icon">🧠</span>
+                </div>
+                <h3>ML-Powered Insight</h3>
+                <p>Trained on real Seattle weather data for intelligent, data-driven predictions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📐 Footer -->
+    <footer class="home-footer">
+        <p>Built with 🧡 using Flask &amp; Machine Learning</p>
+    </footer>
+
+<script>
+    // ======== BACKGROUND SLIDESHOW ========
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+    
+    function nextSlide() {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+    }
+    setInterval(nextSlide, 5000);
+
+    // ======== RAIN PARTICLES ========
+    const particlesContainer = document.getElementById('particles');
+    
+    function createParticle() {
+        const particle = document.createElement('div');
+        particle.className = 'rain-drop';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+        particle.style.opacity = Math.random() * 0.5 + 0.2;
+        particle.style.setProperty('--size', (Math.random() * 2 + 1) + 'px');
+        particlesContainer.appendChild(particle);
+
+        setTimeout(() => particle.remove(), 2000);
+    }
+    setInterval(createParticle, 80);
+
+    // ======== NAVBAR SCROLL EFFECT ========
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // ======== INTERSECTION OBSERVER FOR FEATURE CARDS ========
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.feature-card').forEach(card => observer.observe(card));
+</script>
+
+</body>
+</html>

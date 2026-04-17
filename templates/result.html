@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result — WeatherAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .result-body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #0a0a1a;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .weather-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 1.5s ease-in-out;
+            opacity: 0;
+        }
+
+        .weather-bg.active {
+            opacity: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(10, 10, 30, 0.4) 0%, rgba(10, 10, 30, 0.8) 100%);
+            z-index: 1;
+        }
+
+        .content-container {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-nav-modern {
+            padding: 24px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-brand-modern {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .result-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .premium-card {
+            width: 100%;
+            max-width: 520px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 60px 48px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: cardReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(60px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .icon-wrapper {
+            font-size: 110px;
+            margin-bottom: 32px;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.3));
+            animation: iconFloat 5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .prediction-text {
+            font-size: 42px;
+            font-weight: 800;
+            margin: 0 0 16px;
+            letter-spacing: -1px;
+            background: linear-gradient(to bottom, #ffffff 0%, #cccccc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .prediction-desc {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.7;
+            margin-bottom: 48px;
+            font-weight: 300;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn-primary-modern {
+            padding: 18px 32px;
+            border-radius: 20px;
+            background: white;
+            color: #0a0a1a;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.25);
+            background: #f0f0f0;
+        }
+
+        .btn-secondary-modern {
+            padding: 16px 32px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-secondary-modern:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="result-body">
+
+    <div id="rainBg" class="weather-bg"></div>
+    <div id="sunBg" class="weather-bg"></div>
+    <div class="overlay"></div>
+
+    <div class="content-container">
+        <nav class="result-nav-modern">
+            <a href="/" class="nav-brand-modern">
+                <span style="font-size: 24px;">⛅</span>
+                <span style="font-weight: 700; font-size: 20px;">WeatherAI</span>
+            </a>
+            <a href="/" class="btn-secondary-modern">Home</a>
+        </nav>
+
+        <main class="result-main">
+            <div class="premium-card">
+                <div class="icon-wrapper">{{ icon }}</div>
+                
+                <h1 class="prediction-text">{{ prediction_text }}</h1>
+                
+                {% if "Rain" in prediction_text %}
+                    <p class="prediction-desc">It looks like rain is on the horizon. Don't forget your umbrella and stay dry out there!</p>
+                {% else %}
+                    <p class="prediction-desc">Clear skies ahead! It's a perfect time to step outside and enjoy the beautiful weather.</p>
+                {% endif %}
+
+                <div class="action-buttons">
+                    <a href="/form" class="btn-primary-modern">
+                        Check Another Location
+                        <span>📍</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const isRain = "{{ prediction_text }}".toLowerCase().includes('rain');
+            const rainBg = document.getElementById('rainBg');
+            const sunBg = document.getElementById('sunBg');
+            
+            // Set dynamic background images
+            rainBg.style.backgroundImage = "url('/static/rainy_bg.png')";
+            sunBg.style.backgroundImage = "url('/static/sunny_bg.png')";
+            
+            // Activate the correct background with fade
+            setTimeout(() => {
+                if (isRain) {
+                    rainBg.classList.add('active');
+                } else {
+                    sunBg.classList.add('active');
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

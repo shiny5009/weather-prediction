@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — WeatherAI</title>
+    <meta name="description" content="Sign in or create an account to access AI-powered weather predictions.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+
+    <!-- 🌆 Background -->
+    <div class="auth-bg">
+        <div class="auth-bg-image" style="background-image: url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1920&q=80')"></div>
+        <div class="auth-bg-overlay"></div>
+    </div>
+
+    <!-- 🧭 Navigation -->
+    <nav class="nav-bar scrolled">
+        <a href="/" class="nav-brand" style="text-decoration:none;">
+            <span class="nav-icon">⛅</span>
+            <span class="nav-title">WeatherAI</span>
+        </a>
+        <div class="nav-links">
+            <a href="/" class="nav-link">Home</a>
+        </div>
+    </nav>
+
+    <!-- 🔐 Auth Container -->
+    <section class="auth-section">
+        <div class="auth-card" id="authCard">
+
+            <!-- Tab Switcher -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+                <button class="auth-tab" id="tabSignUp" onclick="switchTab('signup')">Create Account</button>
+                <div class="tab-indicator" id="tabIndicator"></div>
+            </div>
+
+            <!-- ====== SIGN IN FORM ====== -->
+            <form class="auth-form active" id="signinForm" action="/login" method="POST">
+                <input type="hidden" name="form_type" value="signin">
+
+                <div class="auth-welcome">
+                    <h2>Welcome Back 👋</h2>
+                    <p>Sign in to access your weather predictions</p>
+                </div>
+
+                <div class="auth-field">
+                    <div class="field-icon">👤</div>
+                    <input type="text" name="name" id="signin-name" placeholder=" " required>
+                    <label for="signin-name">Full Name</label>
+                </div>
+
+                <div class="auth-field">
+                    <div class="field-icon">📧</div>
+                    <input type="email" name="email" id="signin-email" placeholder=" " required>
+                    <label for="signin-email">Email Address</label>
+                </div>
+
+                <button type="submit" class="auth-submit">
+                    <span>Sign In</span>
+                    <span class="submit-arrow">→</span>
+                </button>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="javascript:void(0)" onclick="switchTab('signup')">Create one</a>
+                </p>
+            </form>
+
+            <!-- ====== SIGN UP FORM ====== -->
+            <form class="auth-form" id="signupForm" action="/login" method="POST">
+                <input type="hidden" name="form_type" value="signup">
+
+                <div class="auth-welcome">
+                    <h2>Create Account ✨</h2>
+                    <p>Join WeatherAI for intelligent predictions</p>
+                </div>
+
+                <div class="auth-fields-grid">
+                    <div class="auth-field">
+                        <div class="field-icon">👤</div>
+                        <input type="text" name="name" id="signup-name" placeholder=" " required>
+                        <label for="signup-name">Full Name</label>
+                    </div>
+
+                    <div class="auth-field">
+                        <div class="field-icon">🏷️</div>
+                        <input type="text" name="username" id="signup-username" placeholder=" " required>
+                        <label for="signup-username">Username</label>
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <div class="field-icon">📧</div>
+                    <input type="email" name="email" id="signup-email" placeholder=" " required>
+                    <label for="signup-email">Email Address</label>
+                </div>
+
+                <div class="auth-field">
+                    <div class="field-icon">🏠</div>
+                    <input type="text" name="address" id="signup-address" placeholder=" " required>
+                    <label for="signup-address">Address</label>
+                </div>
+
+                <div class="auth-field">
+                    <div class="field-icon">📱</div>
+                    <input type="tel" name="phone" id="signup-phone" placeholder=" " required>
+                    <label for="signup-phone">Phone Number</label>
+                </div>
+
+                <button type="submit" class="auth-submit signup-btn">
+                    <span>Create Account</span>
+                    <span class="submit-arrow">→</span>
+                </button>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="javascript:void(0)" onclick="switchTab('signin')">Sign in</a>
+                </p>
+            </form>
+
+        </div>
+    </section>
+
+<script>
+    function switchTab(tab) {
+        const signinForm = document.getElementById('signinForm');
+        const signupForm = document.getElementById('signupForm');
+        const tabSignIn = document.getElementById('tabSignIn');
+        const tabSignUp = document.getElementById('tabSignUp');
+        const indicator = document.getElementById('tabIndicator');
+        const card = document.getElementById('authCard');
+
+        if (tab === 'signin') {
+            signinForm.classList.add('active');
+            signupForm.classList.remove('active');
+            tabSignIn.classList.add('active');
+            tabSignUp.classList.remove('active');
+            indicator.style.left = '0%';
+            card.classList.remove('expanded');
+        } else {
+            signupForm.classList.add('active');
+            signinForm.classList.remove('active');
+            tabSignUp.classList.add('active');
+            tabSignIn.classList.remove('active');
+            indicator.style.left = '50%';
+            card.classList.add('expanded');
+        }
+    }
+
+    // Add focus animation to fields
+    document.querySelectorAll('.auth-field input').forEach(input => {
+        input.addEventListener('focus', () => {
+            input.parentElement.classList.add('focused');
+        });
+        input.addEventListener('blur', () => {
+            input.parentElement.classList.remove('focused');
+        });
+    });
+</script>
+
+</body>
+</html>

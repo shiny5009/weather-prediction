@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌦️ Weather Predictor</h1>
+    <p class="subtitle">Check if it will rain or not</p>
+
+    <form action="/predict" method="post">
+
+        <div class="input-box">
+            <input type="number" step="any" name="precipitation" required>
+            <label>Precipitation</label>
+        </div>
+
+        <div class="input-box">
+            <input type="number" step="any" name="temp_max" required>
+            <label>Max Temperature</label>
+        </div>
+
+        <div class="input-box">
+            <input type="number" step="any" name="temp_min" required>
+            <label>Min Temperature</label>
+        </div>
+
+        <div class="input-box">
+            <input type="number" step="any" name="wind" required>
+            <label>Wind Speed</label>
+        </div>
+
+        <button type="submit">🔍 Predict</button>
+    </form>
+
+    {% if prediction_text %}
+    <div class="result">
+        <div class="icon">{{ icon }}</div>
+        <p>{{ prediction_text }}</p>
+    </div>
+    {% endif %}
+
+    <!-- 📊 GRAPH -->
+    <canvas id="myChart"></canvas>
+
+</div>
+
+<script>
+    // ✅ Correct way to get data from Flask
+    var precipitationData = { precipitation | tojson | safe };
+    var tempData = { temp_max | tojson | safe };
+
+    var ctx = document.getElementById('myChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: precipitationData.map((_, i) => i + 1),
+            datasets: [
+                {
+                    label: 'Precipitation',
+                    data: precipitationData,
+                    borderWidth: 2
+                },
+                {
+                    label: 'Max Temperature',
+                    data: tempData,
+                    borderWidth: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>
+
+</body>
+</html>
